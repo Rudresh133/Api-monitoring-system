@@ -4,121 +4,142 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>API Monitoring Dashboard</title>
+    <title>API Monitoring System</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="sidebar">
-    <div class="logo">🟣 API Monitor</div>
+<div class="sidebar" id="sidebar">
+    <div class="logo">
+        <div class="logo-icon">A</div>
+        <div>
+            <h3>API Monitor</h3>
+            <small>Monitoring System</small>
+        </div>
+    </div>
 
     <p class="nav-title">MAIN MENU</p>
-    <a class="nav active" href="#overview">▦ Overview</a>
-    <a class="nav" href="#endpoints">◉ API Endpoints</a>
-    <a class="nav" href="#performance">⌁ Performance</a>
-    <a class="nav" href="#incidents">⚠ Incidents</a>
-    <a class="nav" href="#logs">▤ Activity Logs</a>
-    <a class="nav" href="#settings">⚙ Settings</a>
+    <div class="nav-item active" data-page="overview">▦ Overview</div>
+    <div class="nav-item" data-page="endpoints">◉ API Endpoints</div>
+    <div class="nav-item" data-page="performance">⌁ Performance</div>
+    <div class="nav-item" data-page="incidents">⚠ Incidents</div>
+    <div class="nav-item" data-page="logs">▤ Activity Logs</div>
+
+    <p class="nav-title">MANAGEMENT</p>
+    <div class="nav-item" data-page="settings">⚙ Settings</div>
 
     <div class="sidebar-bottom">
         <span class="green-dot"></span> Monitoring Active
-        <p>All systems monitored</p>
+        <small>All systems monitored</small>
     </div>
 </div>
 
 <main class="main">
 
     <header class="topbar">
-        <input type="text" id="search" placeholder="Search APIs, endpoints...">
-        <div class="top-right">
-            <button onclick="refreshDashboard()">↻ Refresh</button>
-            <button class="add-btn" onclick="addAPI()">+ Add API</button>
+        <div class="top-left">
+            <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+            <input type="text" id="search" placeholder="⌕ Search APIs, endpoints...">
+        </div>
+
+        <div class="top-actions">
+            <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">
+                🌙 Dark Mode
+            </button>
+            <button onclick="refreshData()">↻ Refresh</button>
+            <button class="primary-btn" onclick="addEndpoint()">+ Add API</button>
             <div class="avatar">AD</div>
         </div>
     </header>
 
-    <section id="overview">
-        <div class="welcome">
+    <!-- OVERVIEW -->
+    <section class="section active" id="overview">
+
+        <div class="heading">
             <div>
                 <h1>Good morning, Admin 👋</h1>
-                <p>API Monitoring Overview · Live System Performance</p>
+                <p>API Monitoring Overview · Live system performance</p>
             </div>
             <span class="live">● SYSTEM LIVE</span>
         </div>
 
         <div class="stats">
             <div class="card">
-                <p>Total Requests</p>
-                <h2 id="requests">1.28M</h2>
-                <span class="green">+12.5% this week</span>
+                <div class="stat-top">Total Requests <span class="positive">+12.5%</span></div>
+                <h2>1.28M</h2>
+                <p>Requests processed</p>
             </div>
 
             <div class="card">
-                <p>System Uptime</p>
+                <div class="stat-top">System Uptime <span class="positive">Healthy</span></div>
                 <h2>99.98%</h2>
-                <span class="green">Excellent</span>
+                <p>Last 30 days</p>
             </div>
 
             <div class="card">
-                <p>Avg Response Time</p>
+                <div class="stat-top">Avg Response Time <span class="positive">-8.2%</span></div>
                 <h2 id="response">124ms</h2>
-                <span class="green">-8.2% improved</span>
+                <p>Average latency</p>
             </div>
 
             <div class="card">
-                <p>Error Rate</p>
+                <div class="stat-top">Error Rate <span class="positive">Normal</span></div>
                 <h2>0.12%</h2>
-                <span class="green">Within limits</span>
+                <p>Failed requests</p>
             </div>
         </div>
 
         <div class="content-grid">
-            <div class="card chart-card">
+            <div class="card">
                 <h3>API Response Time</h3>
-                <p class="muted">Average response time over the last 24 hours</p>
-                <canvas id="chart"></canvas>
+                <p class="subtitle">Average response time over the last 24 hours</p>
+                <div class="chart-container">
+                    <canvas id="responseChart"></canvas>
+                </div>
             </div>
 
             <div class="card">
                 <h3>API Health Status</h3>
-                <p class="muted">Current endpoint availability</p>
+                <p class="subtitle">Current endpoint availability</p>
+                <h2 class="health-number">94%</h2>
+                <p>Healthy endpoints</p>
 
-                <div class="health-number">94%</div>
-                <p class="muted">Healthy endpoints</p>
-
-                <div class="health-row">
-                    <span>Operational</span><b>8 APIs</b>
-                </div>
+                <div class="health-row"><span>Operational</span><b>8 APIs</b></div>
                 <div class="progress"><div class="success" style="width:80%"></div></div>
 
-                <div class="health-row">
-                    <span>Degraded</span><b>1 API</b>
-                </div>
+                <div class="health-row"><span>Degraded</span><b>1 API</b></div>
                 <div class="progress"><div class="warning" style="width:10%"></div></div>
 
-                <div class="health-row">
-                    <span>Down</span><b>1 API</b>
-                </div>
+                <div class="health-row"><span>Down</span><b>1 API</b></div>
                 <div class="progress"><div class="danger" style="width:10%"></div></div>
             </div>
         </div>
 
         <div class="content-grid">
             <div class="card">
-                <h3>Monitored Endpoints</h3>
-                <p class="muted">Current API health status</p>
+                <div class="card-heading">
+                    <div>
+                        <h3>Monitored Endpoints</h3>
+                        <p class="subtitle">Current API health status</p>
+                    </div>
+                    <button onclick="showPage('endpoints')">View all →</button>
+                </div>
                 <div id="endpointList"></div>
             </div>
 
             <div class="card">
                 <h3>Recent Activity</h3>
-                <p class="muted">Latest monitoring events</p>
+                <p class="subtitle">Latest monitoring events</p>
                 <div id="activityList"></div>
             </div>
         </div>
 
         <div class="card table-card">
-            <h3>Recent API Requests</h3>
+            <div class="card-heading">
+                <h3>Recent API Requests</h3>
+                <button onclick="showPage('logs')">View logs →</button>
+            </div>
+
             <table>
                 <thead>
                     <tr>
@@ -134,18 +155,26 @@
         </div>
     </section>
 
-    <section id="endpoints" class="extra-section">
-        <h1>API Endpoints</h1>
-        <p class="muted">All registered API endpoints</p>
+    <!-- ENDPOINTS -->
+    <section class="section" id="endpoints">
+        <div class="heading">
+            <div>
+                <h1>API Endpoints</h1>
+                <p>Manage all registered API endpoints.</p>
+            </div>
+            <button class="primary-btn" onclick="addEndpoint()">+ Add Endpoint</button>
+        </div>
+
         <div class="card table-card">
+            <h3>All Monitored APIs</h3>
             <table>
                 <thead>
                     <tr>
-                        <th>NAME</th>
-                        <th>URL</th>
+                        <th>ENDPOINT</th>
                         <th>METHOD</th>
                         <th>STATUS</th>
-                        <th>LATENCY</th>
+                        <th>RESPONSE TIME</th>
+                        <th>UPTIME</th>
                     </tr>
                 </thead>
                 <tbody id="allEndpoints"></tbody>
@@ -153,49 +182,100 @@
         </div>
     </section>
 
-    <section id="performance" class="extra-section">
-        <h1>Performance Analytics</h1>
-        <p class="muted">API response and latency statistics</p>
+    <!-- PERFORMANCE -->
+    <section class="section" id="performance">
+        <div class="heading">
+            <div>
+                <h1>Performance Analytics</h1>
+                <p>Track API latency and system performance.</p>
+            </div>
+        </div>
+
         <div class="stats">
             <div class="card"><p>Average Latency</p><h2>124ms</h2></div>
             <div class="card"><p>Peak Latency</p><h2>320ms</h2></div>
             <div class="card"><p>Requests/min</p><h2>2.4K</h2></div>
             <div class="card"><p>Success Rate</p><h2>99.88%</h2></div>
         </div>
-        <div class="card"><canvas id="performanceChart"></canvas></div>
-    </section>
 
-    <section id="incidents" class="extra-section">
-        <h1>Incidents</h1>
         <div class="card">
-            <div class="endpoint">
-                <div><b>Payment API timeout</b><p>/api/payments</p></div>
-                <span class="badge warning-bg">Investigating</span>
-            </div>
-            <div class="endpoint">
-                <div><b>Authentication API error</b><p>/api/auth</p></div>
-                <span class="badge success-bg">Resolved</span>
+            <h3>Response Time Trends</h3>
+            <div class="chart-container">
+                <canvas id="performanceChart"></canvas>
             </div>
         </div>
     </section>
 
-    <section id="logs" class="extra-section">
-        <h1>Activity Logs</h1>
-        <div class="card" id="fullLogs"></div>
+    <!-- INCIDENTS -->
+    <section class="section" id="incidents">
+        <div class="heading">
+            <div>
+                <h1>Incidents</h1>
+                <p>Track API failures and service interruptions.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Recent Incidents</h3>
+            <div class="incident">
+                <div>
+                    <b>Payment API timeout</b>
+                    <p class="subtitle">/api/payments · Response timeout</p>
+                </div>
+                <span class="status degraded">Investigating</span>
+            </div>
+
+            <div class="incident">
+                <div>
+                    <b>Authentication API error</b>
+                    <p class="subtitle">/api/auth · HTTP 500</p>
+                </div>
+                <span class="status online">Resolved</span>
+            </div>
+        </div>
     </section>
 
-    <section id="settings" class="extra-section">
-        <h1>Settings</h1>
+    <!-- LOGS -->
+    <section class="section" id="logs">
+        <div class="heading">
+            <div>
+                <h1>Activity Logs</h1>
+                <p>View recent API monitoring events.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>System Events</h3>
+            <div id="fullActivity"></div>
+        </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="section" id="settings">
+        <div class="heading">
+            <div>
+                <h1>Settings</h1>
+                <p>Configure your monitoring dashboard.</p>
+            </div>
+        </div>
+
         <div class="card">
             <h3>Monitoring Configuration</h3>
-            <p>Monitoring interval</p>
-            <select>
-                <option>30 Seconds</option>
-                <option>1 Minute</option>
-                <option>5 Minutes</option>
+            <p class="subtitle">Monitoring interval</p>
+
+            <select class="settings-input" id="interval">
+                <option value="30">30 seconds</option>
+                <option value="60">1 minute</option>
+                <option value="300">5 minutes</option>
             </select>
-            <p><input type="checkbox" checked> Enable email notifications</p>
-            <button class="add-btn" onclick="alert('Settings saved!')">Save Settings</button>
+
+            <label>
+                <input type="checkbox" id="notifications" checked>
+                Enable incident notifications
+            </label>
+
+            <br><br>
+            <button class="primary-btn" onclick="saveSettings()">Save Settings</button>
         </div>
     </section>
 
@@ -204,3 +284,4 @@
 <script src="script.js"></script>
 </body>
 </html>
+
